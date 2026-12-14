@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Omad G'ildiragi - Botirov Boburjon</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #ec4899;
+            --primary-hover: #db2777;
+            --accent: #10b981;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-content {
+            flex: 1;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        header .author {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-style: italic;
+        }
+
+        .lang-select {
+            background: #0f172a;
+            color: white;
+            border: 2px solid var(--primary);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        main {
+            flex: 1;
+            max-width: 600px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid var(--primary);
+            z-index: 10;
+        }
+
+        canvas {
+            border-radius: 50%;
+            border: 5px solid var(--primary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            transition: transform 4s cubic-bezier(0.15, 0.9, 0.2, 1);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .result-display {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--accent);
+            min-height: 40px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: #182234;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="width: 120px;"></div>
+        <div class="header-content">
+            <h1 id="main-heading">🎡 Omad G'ildiragi</h1>
+            <div class="author">Muallif: Botirov Boburjon</div>
+        </div>
+        <div>
+            <select id="langSelect" class="lang-select" onchange="changeLanguage()">
+                <option value="uz">🇺🇿 O'zbekcha</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="en">🇬🇧 English</option>
+            </select>
+        </div>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2 id="card-title">G'ildirakni aylantiring va omadingizni sinang!</h2>
+            
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <canvas id="wheel" width="280" height="280"></canvas>
+            </div>
+
+            <div class="result-display" id="result-text">Natija shu yerda chiqadi</div>
+
+            <button class="btn" id="btn-spin" onclick="spinWheel()">Aylantirish 🎯</button>
+        </div>
+    </main>
+
+    <footer>
+        &copy; <span id="footer-text">Omad G'ildiragi O'yini. Muallif:</span> <strong>Botirov Boburjon</strong>
+    </footer>
+
+    <script>
+        let currentLang = 'uz';
+        let isSpinning = false;
+        let currentAngle = 0;
+
+        const data = {
+            uz: {
+                title: "Omad G'ildiragi - Botirov Boburjon",
+                heading: "🎡 Omad G'ildiragi",
+                cardTitle: "G'ildirakni aylantiring va omadingizni sinang!",
+                btnSpin: "Aylantirish 🎯",
+                defaultResult: "Natija shu yerda chiqadi",
+                footer: "Omad G'ildiragi O'yini. Muallif:",
+                speechLang: 'uz-UZ',
+                sectors: ["Ajoyib sovrin! 🎁", "Yana bir bor urinib ko'ring 🔄", "Super g'alaba! ⭐", "Omadli kun! 🌟", "Keyingi safar albatta 🍀", "Tabriklaymiz! 🏆"]
+            },
+            ru: {
+                title: "Колесо Фортуны - Ботиров Бобуржон",
+                heading: "🎡 Колесо Фортуны",
+                cardTitle: "Вращайте колесо и испытывайте удачу!",
+                btnSpin: "Вращать 🎯",
+                defaultResult: "Результат появится здесь",
+                footer: "Игра Колесо Фортуны. Автор:",
+                speechLang: 'ru-RU',
+                sectors: ["Отличный приз! 🎁", "Попробуйте еще раз 🔄", "Супер победа! ⭐", "Удачный день! 🌟", "В следующий раз обязательно 🍀", "Поздравляем! 🏆"]
+            },
+            en: {
+                title: "Wheel of Fortune - Botirov Boburjon",
+                heading: "🎡 Wheel of Fortune",
+                cardTitle: "Spin the wheel and test your luck!",
+                btnSpin: "Spin 🎯",
+                defaultResult: "Result will appear here",
+                footer: "Wheel of Fortune Game. Author:",
+                speechLang: 'en-US',
+                sectors: ["Great prize! 🎁", "Try again 🔄", "Super win! ⭐", "Lucky day! 🌟", "Next time for sure 🍀", "Congratulations! 🏆"]
+            }
+        };
+
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const colors = ['#f97316', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899', '#f59e0b'];
+
+        function drawWheel() {
+            const sectors = data[currentLang].sectors;
+            const arc = (2 * Math.PI) / sectors.length;
+            ctx.clearRect(0, 0, 280, 280);
+
+            sectors.forEach((sector, i) => {
+                const angle = i * arc;
+                ctx.beginPath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.moveTo(140, 140);
+                ctx.arc(140, 140, 140, angle, angle + arc);
+                ctx.lineTo(140, 140);
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(140, 140);
+                ctx.rotate(angle + arc / 2);
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 12px Segoe UI";
+                ctx.fillText(sector.split(' ')[0], 70, 5);
+                ctx.restore();
+            });
+        }
+
+        function gapir(matn) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const nutq = new SpeechSynthesisUtterance(matn);
+                nutq.lang = data[currentLang].speechLang;
+                nutq.rate = 0.95;
+                window.speechSynthesis.speak(nutq);
+            }
+        }
+
+        function changeLanguage() {
+            currentLang = document.getElementById('langSelect').value;
+            const d = data[currentLang];
+
+            document.getElementById('page-title').innerText = d.title;
+            document.getElementById('main-heading').innerText = d.heading;
+            document.getElementById('card-title').innerText = d.cardTitle;
+            document.getElementById('btn-spin').innerText = d.btnSpin;
+            document.getElementById('result-text').innerText = d.defaultResult;
+            document.getElementById('footer-text').innerText = d.footer;
+
+            drawWheel();
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const d = data[currentLang];
+            const sectors = d.sectors;
+            const randomSector = Math.floor(Math.random() * sectors.length);
+            const arcDeg = 360 / sectors.length;
+            
+            // Tasodifiy to'liq aylanishlar (3-5 marta) + kerakli sektor burchagi
+            const extraSpins = 360 * 5;
+            const targetAngle = extraSpins + (360 - (randomSector * arcDeg + arcDeg / 2));
+
+            currentAngle += targetAngle;
+            canvas.style.transform = `rotate(${currentAngle}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                const resultText = sectors[randomSector];
+                document.getElementById('result-text').innerText = resultText;
+                gapir(resultText);
+            }, 4000);
+        }
+
+        // Boshlang'ich chizish
+        drawWheel();
+    </script>
+</body>
+</html>
